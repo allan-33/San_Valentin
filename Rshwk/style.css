@@ -1,0 +1,353 @@
+:root {
+    --primario: #fff;
+    --fondo: #ffebf2;
+    --fondo-sobre: #ffe3ed;
+    --solapa-sobre: #ffccd5;
+    --cuerpo-sobre: #ffc1d1;
+    --sombra: rgba(0, 0, 0, 0.2);
+    --texto: #003049;
+    --corazon: #ff477e;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--fondo);
+}
+
+h1 {
+    font-family: 'Mark Script', cursive;
+    font-size: 60px;
+    color: #444;
+    margin-bottom: 60px;
+    text-align: center;
+}
+
+.contenedor {
+    width: 400px;
+}
+
+.envoltura-sobre {
+    position: relative;
+    background-color: var(--fondo-sobre);
+    box-shadow: 0 0 40px var(--sombra);
+    border-radius: 5px;
+}
+
+.sobre {
+    position: relative;
+    width: 400px;
+    height: 300px;
+}
+
+.sobre::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    border-top: 180px solid var(--solapa-sobre);
+    border-left: 200px solid transparent;
+    border-right: 200px solid transparent;
+    transform-origin: top;
+    transition: all 0.5s ease-in-out;
+    border-radius: 5px;
+    z-index: 4;
+}
+
+.solapa-derecha {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    bottom: 0;
+    clip-path: polygon(100% 0, 0 100%, 100% 100%);
+    background-color: var(--cuerpo-sobre);
+    border-bottom-right-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    z-index: 3;
+}
+
+.solapa-izquierda {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    bottom: 0;
+    left: 0;
+    clip-path: polygon(0 0, 0 100%, 100% 100%);
+    background-color: var(--cuerpo-sobre);
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    z-index: 3;
+}
+
+.carta {
+    position: absolute;
+    bottom: 0;
+    width: 95%;
+    height: 95%;
+    background: var(--primario);
+    text-align: center;
+    box-shadow: 0 0 5px var(--sombra);
+    padding: 20px;
+    border-radius: 10px;
+    z-index: 2;
+    opacity: 0;
+    transition: transform 0.8s ease-in-out, opacity 0.4s ease;
+    left: 2.5%;
+}
+
+.contenido {
+    font-family: 'Mark Script', cursive;
+    border: 2px dashed var(--texto);
+    text-align: center;
+    font-size: 16px;
+    height: 100%;
+    padding: 10px;
+    color: var(--texto);
+    overflow-y: auto;
+}
+
+
+.sticker-panda {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: 0px;
+    height: 50px;
+    background-color: var(--corazon);
+    transform: translate(-50%, 0%);
+    transition: transform 0.5s ease-in-out; 
+    z-index: 999;
+    cursor: pointer;
+    font-size: 55px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+
+/* 1. La solapa se abre en el primer clic */
+.envoltura-sobre.abierto .sobre::before {
+    transform: rotateX(180deg);
+    z-index: 0;
+}
+
+.envoltura-sobre.abierto .sticker-panda {
+    transform: translate(-50%, -20%) rotate(45deg); /* Mantenemos el centrado y rotamos */
+}
+
+.carta.abierta {
+    transform: translate(-15%, -190px) !important; /* Sube la carta */
+    z-index: 10; /* Se pone por encima de todo */
+    transition: transform 0.8s ease-in-out !important;
+}
+
+/* Opcional: Si quieres que la carta se vea un poco cuando el sobre se abre, 
+pero que no salga del todo hasta el segundo clic, usa esto: */
+.envoltura-sobre.abierto .carta {
+    opacity: 1;
+    transform: translate(0%, -20px);
+    transition: transform 0.5s opacity 0.4s ease 0.7s; 
+}
+
+@media (max-width: 600px) {
+    .envoltura-sobre {
+        transform: scale(0.8);
+    }
+
+    .carta.abierta {
+        transform: translate(-12%, -200px) !important;
+    }
+
+    h1 {
+        font-size: 1.9rem;
+        margin-bottom: 20px;
+    }
+}
+
+@media (max-width: 380px) {
+    .envoltura-sobre {
+        transform: scale(0.7);
+    }
+}
+
+/* Estilo del Modal */
+.modal {
+    display: none; /* Oculto por defecto */
+    position: fixed;
+    z-index: 2000; /* Por encima de todo */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85); /* Fondo oscuro transparente */
+    backdrop-filter: blur(5px); /* Efecto borroso de fondo */
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal-contenido {
+    position: relative;
+    width: 90%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: aparecer 0.4s ease-out;
+}
+
+.modal-contenido img {
+    width: 100%;
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
+    border: 5px solid white;
+    border-radius: 15px;
+    box-shadow: 0 5px 30px rgba(0,0,0,0.5);
+}
+
+.pie-foto {
+    color: white;
+    font-family: 'Comic Sans MS', cursive;
+    margin-top: 15px;
+    font-size: 1rem;
+}
+
+/* Botón de cerrar */
+.cerrar-modal {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+    color: white;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Animación de entrada */
+@keyframes aparecer {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Espacio entre los párrafos de la carta */
+.contenido p {
+    margin-top: 15px; 
+    margin-bottom: 15px;
+    line-height: 1.5; /* Mejora la lectura */
+}
+
+/* Espacio específico para el botón */
+.contenedor-boton {
+    margin-top: 25px;
+    margin-bottom: 10px;
+}
+
+/* Ajuste extra: Asegúrate de que el contenido no se corte */
+.contenido {
+    padding-bottom: 20px;
+}
+
+/* Personalización de la barra de scroll */
+.contenido::-webkit-scrollbar {
+    width: 8px;
+}
+
+.contenido::-webkit-scrollbar-track {
+    background: var(--fondo-sobre);
+    border-radius: 10px;
+}
+
+.contenido::-webkit-scrollbar-thumb {
+    background: var(--cuerpo-sobre);
+    border-radius: 10px;
+}
+
+
+.boton-foto {
+    background-color: rgba(255, 71, 126, 0.6);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 50px;
+    font-family: 'Mark Script', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 71, 126, 0.4);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.boton-foto:hover {
+    transform: translateY(-1px) scale(1.05);
+    background-color: #ff1f5fdb;
+    box-shadow: 0 6px 20px rgba(255, 71, 126, 0.6);
+}
+
+.boton-foto:active {
+    transform: translateY(1px);
+}
+
+strong{
+    font-size: 1.3rem;
+}
+
+/* Estilos para el confeti de corazones */
+.corazon-vuelo {
+    position: fixed;
+    pointer-events: none;
+    z-index: 3000; /* Por encima de todo */
+    font-size: 30px;
+    user-select: none;
+    animation: volar 2.5s ease-out forwards;
+}
+
+@keyframes volar {
+    0% {
+        transform: translate(0, 0) scale(0) rotate(0deg);
+        opacity: 10;
+    }
+    100% {
+        /* Usaremos variables de JS para que cada corazón vuele a un lado distinto */
+        transform: translate(var(--x), var(--y)) scale(1.5) rotate(var(--r));
+        opacity: 0;
+    }
+}
+
+.boton-musica {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    border: 2px solid var(--corazon);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    z-index: 3000;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px var(--sombra);
+}
